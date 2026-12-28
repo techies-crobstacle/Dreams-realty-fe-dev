@@ -3,8 +3,10 @@ import { Modal, ModalBody, ModalHeader } from "reactstrap";
 import Image from "next/image";
 import { toast } from "react-toastify";
 
-const PropertySocialShare = ({ modal, toggle, propertySlug }) => {
-  const currentUrl = typeof window !== "undefined" ? window.location.href : "";
+const PropertySocialShare = ({ modal, toggle, propertySlug, propertyUrl }) => {
+  const currentUrl = typeof window !== "undefined"
+    ? (propertyUrl ? new URL(propertyUrl, window.location.origin).href : window.location.href + (propertySlug || ""))
+    : "";
 
   const copyToClipboard = (text) => {
     navigator.clipboard
@@ -65,7 +67,7 @@ const PropertySocialShare = ({ modal, toggle, propertySlug }) => {
           {sharePlatforms.map(({ name, icon, link }) => (
             <a
               key={name}
-              href={link(currentUrl + propertySlug)}
+              href={link(currentUrl)}
               target="_blank"
               rel="noopener noreferrer"
               className="d-flex flex-column align-items-center justify-content-center gap-2"
@@ -75,22 +77,24 @@ const PropertySocialShare = ({ modal, toggle, propertySlug }) => {
             </a>
           ))}
         </div>
-        <div
-          className="mt-5 d-flex justify-content-between align-items-center gap-5"
+        <button
+          type="button"
+          className="btn btn-light mt-5 d-flex justify-content-between align-items-center gap-3 w-100 text-start"
+          aria-label="Copy property link"
           onClick={() => {
-            copyToClipboard(currentUrl + propertySlug);
+            copyToClipboard(currentUrl);
             toggle();
           }}
         >
-          <a>{currentUrl + propertySlug}</a>
+          <span style={{ overflowWrap: "anywhere" }}>{currentUrl}</span>
           <Image
             src="/images/copySVG.svg"
-            alt="clipboard-icon"
+            alt=""
             width={20}
             height={20}
             className="cursor-pointer"
           />
-        </div>
+        </button>
       </ModalBody>
     </Modal>
   );

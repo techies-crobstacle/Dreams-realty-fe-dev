@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { getValue, setValue } from "@utils/lodash";
 import Pagination from "react-js-pagination";
@@ -30,12 +30,16 @@ import {
   fetchCities,
   fetchLocations,
 } from "@services/APIs/common.service";
-import MapView from "@components/property-for-sale/map-view";
+import PropertyWorkspace from "@components/map/PropertyWorkspace";
+import { propertyPlaces } from "@components/map/propertyPresentation.mjs";
 
 export default function PropertySale() {
   const [salePropertiesList, setSalePropertiesList] = useState([]);
   const [mapData, setMapData] = useState([]);
   const [saleLoading, setSaleLoading] = useState(false);
+  const [dataFilterKey, setDataFilterKey] = useState(null);
+  const [loadError, setLoadError] = useState(false);
+  const requestId = useRef(0);
   const [limit, setLimit] = useState(12);
   const [totalCount, setTotalCount] = useState(0);
   const [pageNumber, setPageNumber] = useState(0);
@@ -286,92 +290,90 @@ const [selectedPropertyCategory, setSelectedPropertyCategory] = useState("");
 
   //******** SALE PROPERTIES API SECTION ******//
 
+  function propertyFilters() {
+    let filter = {
+      "filters[hide_in_list][$eq]": false,
+    };
+
+    if (selectedPropertyConstructionStatus) {
+      filter["filters[property_construction_status][$eq]"] =
+        selectedPropertyConstructionStatus;
+    }
+
+    if (searchTitle) {
+      filter["filters[title][$containsi]"] = searchTitle;
+    }
+    if (selectedPropertyType) {
+      // Handle both Object and potential ID string cases if legacy code set it as string
+      const typeId = selectedPropertyType.id || selectedPropertyType;
+      if(typeId) filter["filters[property_type][id][$eq]"] = typeId;
+    }
+
+    // Use appliedAdvancedFilters for these
+    if (appliedAdvancedFilters.furnishing) {
+      filter["filters[furnishing][$eq]"] = appliedAdvancedFilters.furnishing;
+    }
+    if (appliedAdvancedFilters.facing) {
+      filter["filters[facing][$eq]"] = appliedAdvancedFilters.facing;
+    }
+    if (selectedLocation && selectedLocation.id) {
+      filter["filters[location][id][$eq]"] = selectedLocation.id;
+    }
+
+    if (selectedMinBudget && selectedMaxBudget) {
+      filter["filters[price][$gte]"] = selectedMinBudget;
+      filter["filters[price][$lte]"] = selectedMaxBudget;
+    }
+
+    if (selectedMinArea && selectedMaxArea) {
+      filter["filters[super_build_up_area_max][$lte]"] = selectedMaxArea;
+      filter["filters[super_build_up_area_min][$gte]"] = selectedMinArea;
+    }
+
+    if (appliedAdvancedFilters.bhk_gte) {
+      filter["filters[property_bhks][value][$lte]"] = appliedAdvancedFilters.bhk_gte;
+    }
+
+    if (appliedAdvancedFilters.bhk_lte && appliedAdvancedFilters.bhk_lte >= "5") {
+      filter["filters[property_bhks][value][$gte]"] = appliedAdvancedFilters.bhk_lte;
+    }
+    return filter;
+  }
+
   const getSaleProperties = async () => {
+    const id = ++requestId.current;
+    const filters = propertyFilters();
     try {
       setSaleLoading(true);
-      
-      let filter = {
-        "filters[hide_in_list][$eq]": false,
+      setLoadError(false);
+      const resp = await fetchSaleProperties({
+        ...filters,
         "pagination[pageSize]": limit,
         "pagination[page]": activePage,
-      };
+      });
 
-      if (selectedPropertyConstructionStatus) {
-        filter["filters[property_construction_status][$eq]"] =
-          selectedPropertyConstructionStatus;
-      }
-
-      if (searchTitle) {
-        filter["filters[title][$containsi]"] = searchTitle;
-      }
-      if (selectedPropertyType) {
-        // Handle both Object and potential ID string cases if legacy code set it as string
-        const typeId = selectedPropertyType.id || selectedPropertyType;
-        if(typeId) filter["filters[property_type][id][$eq]"] = typeId;
-      }
-      
-      // Use appliedAdvancedFilters for these
-      if (appliedAdvancedFilters.furnishing) {
-        filter["filters[furnishing][$eq]"] = appliedAdvancedFilters.furnishing;
-      }
-      if (appliedAdvancedFilters.facing) {
-        filter["filters[facing][$eq]"] = appliedAdvancedFilters.facing;
-      }
-      if (selectedLocation && selectedLocation.id) {
-        filter["filters[location][id][$eq]"] = selectedLocation.id;
-      }
-
-      if (selectedMinBudget && selectedMaxBudget) {
-        filter["filters[price][$gte]"] = selectedMinBudget;
-        filter["filters[price][$lte]"] = selectedMaxBudget;
-      }
-
-      if (selectedMinArea && selectedMaxArea) {
-        filter["filters[super_build_up_area_max][$lte]"] = selectedMaxArea;
-        filter["filters[super_build_up_area_min][$gte]"] = selectedMinArea;
-      }
-
-      if (appliedAdvancedFilters.bhk_gte) {
-        filter["filters[property_bhks][value][$lte]"] = appliedAdvancedFilters.bhk_gte;
-      }
-
-      if (appliedAdvancedFilters.bhk_lte && appliedAdvancedFilters.bhk_lte >= "5") {
-        filter["filters[property_bhks][value][$gte]"] = appliedAdvancedFilters.bhk_lte;
-      }
-
-      // Fetch sale properties, mapped properties, and count
-      let resp = await fetchSaleProperties(filter);
-
-      // Handle the fetched data
-      if (resp) {
+      if (id !== requestId.current) return;
+      if (Array.isArray(resp?.data)) {
+        setDataFilterKey(JSON.stringify(filters));
         setTotalCount(getValue(resp, "meta.pagination.total", 0));
         setSalePropertiesList(getValue(resp, "data", []));
         setSaleLoading(false);
 
-        let maps =
-          getValue(resp, "data.length", 0) > 0 &&
-          getValue(resp, "data", []).map((item) => ({
-            image: getValue(item, `cover_image.url`, ""),
-            lat: parseFloat(item.latitude),
-            lng: parseFloat(item.longitude),
-            name: item.title,
-            address: item.address,
-            slug: item.slug,
-            type: "sale",
-          }));
-
-        setMapData(maps.length !== 0 ? maps : []);
+        setMapData(propertyPlaces(resp.data, "sale"));
 
         if (showHideFiltersPopup) {
           setShowHideFiltersPopup(false);
         }
       } else {
+        setLoadError(true);
         setSaleLoading(false);
         if (showHideFiltersPopup) {
           setShowHideFiltersPopup(false);
         }
       }
     } catch (error) {
+      if (id !== requestId.current) return;
+      setLoadError(true);
       setSaleLoading(false);
       if (showHideFiltersPopup) {
         setShowHideFiltersPopup(false);
@@ -413,16 +415,12 @@ const [selectedPropertyCategory, setSelectedPropertyCategory] = useState("");
         );
         const params = Object.fromEntries(urlSearchParams.entries());
         const getLocation = getValue(resp, "data", []).filter(
-          (item) => item.id === getValue(params, "location_area", "")
+          (item) => String(item.id) === String(getValue(params, "location_area", ""))
         );
         setSelectedLocation(getLocation.length > 0 ? getLocation[0] : {});
 
         //  update state
         setCityLocationList(getValue(resp, "data", []));
-        getResultLocationCities(getValue(resp, "data[0].id", ""));
-        if (!getLocation.length) {
-            setSelectedLocation(getValue(resp, "data[0]", ""));
-        }
         setLocationLoading(false);
       } else {
         setLocationLoading(false);
@@ -475,9 +473,8 @@ const [selectedPropertyCategory, setSelectedPropertyCategory] = useState("");
         setLocationLoading(true);
         let resp = await fetchLocations(where);
         if (resp) {
-          setCityLocationList(getValue(resp, "locations", []));
-          getResultLocationCities(getValue(resp, "locations[0].id", ""));
-          setSelectedLocation(getValue(resp, "locations[0]", ""));
+          // The locations service returns the full list. Only a click applies a location.
+          setCityLocationList(resp.locations || resp.data || []);
           setLocationLoading(false);
         } else {
           setLocationLoading(false);
@@ -538,8 +535,7 @@ const [selectedPropertyCategory, setSelectedPropertyCategory] = useState("");
   const onPageChangeHandler = (pageNumber) => {
     setActivePage(pageNumber);
     setPageNumber(pageNumber);
-    window.scroll({ top: 0, behavior: "smooth" });
-    // State change triggers fetch via useEffect
+    if (viewType !== "map") window.scroll({ top: 0, behavior: "smooth" });
   };
 
   // ************************************************************** //
@@ -563,6 +559,7 @@ const [selectedPropertyCategory, setSelectedPropertyCategory] = useState("");
   const handleRemoveFilters = (value) => {
     if (value === "selectedLocation") {
       setSelectedLocation("");
+      setCitySearchInput("");
     } else if (value === "selectedPropertyType") {
       setSelectedPropertyType("");
     } else if (value === "selectedMinBudget") {
@@ -746,95 +743,112 @@ const [selectedPropertyCategory, setSelectedPropertyCategory] = useState("");
       />
       <Layout>
         <div>
-          <div className="">
-            <PropertyLinks />
-            <PropertyMenu
-              // status filter
-              statusFilter={statusFilter}
-              dropdownOpenStatus={dropdownOpenStatus}
-              toggleStatus={toggleStatus}
-              handleChangePropertyStatus={handleChangePropertyStatus}
-              selectedPropertyConstructionStatus={
-                selectedPropertyConstructionStatus
-              }
-              // location filter
-              citiesList={citiesList}
-              cityLocationList={cityLocationList}
-              getCityLocationAfterSearch={getCityLocationAfterSearch}
-              citySearchInput={citySearchInput}
-              locationLoading={locationLoading}
-              onclickOfLocation={handleClickOnLocation}
-              dropdownOpen={dropdownOpen}
-              toggle={toggle}
-              selectedLocation={selectedLocation}
-              // propertyTypeFilter
-              dropdownOpen1={dropdownOpen1}
-              toggle1={toggle1}
-              propertyTypeList={propertyTypeList}
-              selectedPropertyType={selectedPropertyType}
-              handleChangePropertyType={handleClickOnPropertyType}
-              // budget
-              handleSubmitBudget={handleClickOnBudget}
-              dropdownOpen2={dropdownOpen2}
-              toggle2={toggle2}
-              selectedMinBudget={selectedMinBudget}
-              selectedMaxBudget={selectedMaxBudget}
-              // area
-              dropdownOpen3={dropdownOpen3}
-              toggle3={toggle3}
-              selectedMinArea={selectedMinArea}
-              selectedMaxArea={selectedMaxArea}
-              handleSubmitArea={handleClickOnArea}
-              // filter
-              handleSubmitFilter={handleClickOnPopupSubmitFilter}
-              filterPopup={filterPopup}
-              showHideFiltersPopup={showHideFiltersPopup}
-              onChangeFilterPopup={handleClickOnPopup}
-              furnishing={furnishing}
-              facing={facing}
-              bhk_lte={bhk_lte}
-              bhk_gte={bhk_gte}
-              filtersObj={filtersObj}
-              clearFilters={clearFilters}
-              handleRemoveFilters={handleRemoveFilters}
-              type="sale"
-            />
-            <PropertyTitle
-              viewType={viewType}
-              changeGrid={changeGrid}
-              mapData={mapData}
-              totalLength={getValue(salePropertiesList, "length", 0)}
-            />
-            {viewType === "map" && (
-              <div className="d-flex justify-content-center mb-4">
-                <MapView
-                  changetoListView={() => changeGrid("list")}
-                  mapData={mapData}
-                />
-              </div>
-            )}
-            <PropertyCard
-              saleLoading={saleLoading}
-              salePropertiesList={salePropertiesList}
-              toggleCta={toggleCta}
-              changeGrid={changeGrid}
-              mapData={mapData}
-              viewType={viewType}
-            />
-            <br />
-            {/* <div style={{ marginLeft: '680px' }} className='pagination-wrapper'> */}
-            {totalCount > 12 ? (
-              <Pagination
-                activePage={activePage}
-                itemsCountPerPage={12}
-                totalItemsCount={totalCount}
-                pageRangeDisplayed={5}
-                onChange={onPageChangeHandler}
+          <div className={viewType === "map" ? "property-map-page" : ""}>
+            <div className="property-listing-toolbar">
+              <PropertyLinks />
+              <PropertyMenu
+                // status filter
+                statusFilter={statusFilter}
+                dropdownOpenStatus={dropdownOpenStatus}
+                toggleStatus={toggleStatus}
+                handleChangePropertyStatus={handleChangePropertyStatus}
+                selectedPropertyConstructionStatus={
+                  selectedPropertyConstructionStatus
+                }
+                // location filter
+                citiesList={citiesList}
+                cityLocationList={cityLocationList}
+                getCityLocationAfterSearch={getCityLocationAfterSearch}
+                citySearchInput={citySearchInput}
+                locationLoading={locationLoading}
+                onclickOfLocation={handleClickOnLocation}
+                dropdownOpen={dropdownOpen}
+                toggle={toggle}
+                selectedLocation={selectedLocation}
+                // propertyTypeFilter
+                dropdownOpen1={dropdownOpen1}
+                toggle1={toggle1}
+                propertyTypeList={propertyTypeList}
+                selectedPropertyType={selectedPropertyType}
+                handleChangePropertyType={handleClickOnPropertyType}
+                // budget
+                handleSubmitBudget={handleClickOnBudget}
+                dropdownOpen2={dropdownOpen2}
+                toggle2={toggle2}
+                selectedMinBudget={selectedMinBudget}
+                selectedMaxBudget={selectedMaxBudget}
+                // area
+                dropdownOpen3={dropdownOpen3}
+                toggle3={toggle3}
+                selectedMinArea={selectedMinArea}
+                selectedMaxArea={selectedMaxArea}
+                handleSubmitArea={handleClickOnArea}
+                // filter
+                handleSubmitFilter={handleClickOnPopupSubmitFilter}
+                filterPopup={filterPopup}
+                showHideFiltersPopup={showHideFiltersPopup}
+                onChangeFilterPopup={handleClickOnPopup}
+                furnishing={furnishing}
+                facing={facing}
+                bhk_lte={bhk_lte}
+                bhk_gte={bhk_gte}
+                filtersObj={filtersObj}
+                mapMode={viewType === "map"}
+                applied={appliedAdvancedFilters}
+                clearAll={() => {
+                  clearFilters();
+                  setSelectedLocation("");
+                  setCitySearchInput("");
+                  setSelectedPropertyType("");
+                  setSelectedMinArea("");
+                  setSelectedMaxArea("");
+                  setSelectedMinBudget("");
+                  setSelectedMaxBudget("");
+                  setSelectedPropertyConstructionStatus("");
+                  setSearchTitle("");
+                }}
+                searchTitle={searchTitle}
+                clearFilters={clearFilters}
+                handleRemoveFilters={handleRemoveFilters}
+                type="sale"
               />
-            ) : (
-              <br></br>
-            )}
-            <br />
+              <PropertyTitle
+                viewType={viewType}
+                changeGrid={changeGrid}
+                mapData={mapData}
+                totalLength={getValue(salePropertiesList, "length", 0)}
+              />
+            </div>
+            <PropertyWorkspace
+              visible={viewType === "map"}
+              type="sale"
+              items={salePropertiesList}
+              mapData={mapData}
+              mapFilterKey={JSON.stringify(propertyFilters())}
+              dataFilterKey={dataFilterKey}
+              activePage={activePage}
+              error={loadError}
+              total={totalCount}
+              loading={saleLoading}
+              toggleCta={toggleCta}
+              pagination={totalCount > 12 && (
+                <div className="my-4">
+                  <Pagination
+                    activePage={activePage}
+                    itemsCountPerPage={12}
+                    totalItemsCount={totalCount}
+                    pageRangeDisplayed={5}
+                    onChange={onPageChangeHandler}
+                  />
+                </div>
+              )}
+            >
+              <PropertyCard
+                saleLoading={saleLoading}
+                salePropertiesList={salePropertiesList}
+                toggleCta={toggleCta}
+              />
+            </PropertyWorkspace>
           </div>
         </div>
         <HomeCTA

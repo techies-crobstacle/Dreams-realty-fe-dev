@@ -1021,7 +1021,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>{getValue(props, "propertyInfo.approved_by", "")}</p>
                 </li>
               )} */}
-              {getValue(props, "propertyInfo.approved_by") &&
+              {Boolean(getValue(props, "propertyInfo.approved_by")) &&
                 getValue(props, "propertyInfo.approved_by", "").toString().toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1037,8 +1037,7 @@ export default function PropertyDetailsHighlights(props) {
                 )}
 
 
-              {getValue(props, "propertyInfo.plot_length", 0) !== 0 &&
-                getValue(props, "propertyInfo.plot_length", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.plot_length")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1051,8 +1050,7 @@ export default function PropertyDetailsHighlights(props) {
                     <p>{getValue(props, "propertyInfo.plot_length", "")}</p>
                   </li>
                 )}
-              {getValue(props, "propertyInfo.plot_breath", 0) !== 0 &&
-                getValue(props, "propertyInfo.plot_breath", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.plot_breath")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1065,8 +1063,7 @@ export default function PropertyDetailsHighlights(props) {
                     <p>{getValue(props, "propertyInfo.plot_breath", "")}</p>
                   </li>
                 )}
-              {getValue(props, "propertyInfo.development_size", 0) !== 0 &&
-                getValue(props, "propertyInfo.development_size", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.development_size")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1081,9 +1078,7 @@ export default function PropertyDetailsHighlights(props) {
                     </p>
                   </li>
                 )}
-              {getValue(props, "propertyInfo.monthly_maintenance", 0) !== 0 &&
-                getValue(props, "propertyInfo.monthly_maintenance", 0) !==
-                "0" && (
+              {Boolean(getValue(props, "propertyInfo.monthly_maintenance")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1100,9 +1095,7 @@ export default function PropertyDetailsHighlights(props) {
                   </li>
                 )}
 
-              {getValue(props, "propertyInfo.brokerage_charges", 0) !== 0 &&
-                getValue(props, "propertyInfo.brokerage_charges", 0) !==
-                "0" && (
+              {Boolean(getValue(props, "propertyInfo.brokerage_charges")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1113,7 +1106,7 @@ export default function PropertyDetailsHighlights(props) {
                       <h6>Brokerage Charges</h6>
                     </div>
                     <p>
-                      {getValue(props, "propertyInfo.brokerage_charges") &&
+                      {Boolean(getValue(props, "propertyInfo.brokerage_charges")) &&
                         `INR ${getValue(
                           props,
                           "propertyInfo.brokerage_charges"
@@ -1136,8 +1129,7 @@ export default function PropertyDetailsHighlights(props) {
                 </li>
               )}
 
-              {getValue(props, "propertyInfo.bathrooms", 0) !== 0 &&
-                getValue(props, "propertyInfo.bathrooms", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.bathrooms")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1150,8 +1142,7 @@ export default function PropertyDetailsHighlights(props) {
                     <p>{getValue(props, "propertyInfo.bathrooms", 0)}</p>
                   </li>
                 )}
-              {getValue(props, "propertyInfo.balcony", 0) !== 0 &&
-                getValue(props, "propertyInfo.balcony", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.balcony")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1177,7 +1168,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>{textFormat(getValue(props, "propertyInfo.facing", 0))}</p>
                 </li>
               )} */}
-              {getValue(props, "propertyInfo.facing") &&
+              {Boolean(getValue(props, "propertyInfo.facing")) &&
                 getValue(props, "propertyInfo.facing", "").toString().toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1207,7 +1198,7 @@ export default function PropertyDetailsHighlights(props) {
                   </p>
                 </li>
               )} */}
-              {getValue(props, "propertyInfo.furnishing") &&
+              {Boolean(getValue(props, "propertyInfo.furnishing")) &&
                 getValue(props, "propertyInfo.furnishing", "").toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1225,9 +1216,7 @@ export default function PropertyDetailsHighlights(props) {
                 )}
 
 
-              {getValue(props, "propertyInfo.plot_area_min", 0) !== 0 ||
-                (getValue(props, "propertyInfo.plot_area_max", 0) !== 0 &&
-                  getValue(props, "propertyInfo.plot_area", 0) !== 0 && (
+              {Number(getValue(props, "propertyInfo.plot_area", 0)) > 0 && (
                     <li className="d-flex align-items-center ">
                       <div className="plot-list d-flex align-items-center">
                         <img
@@ -1239,9 +1228,8 @@ export default function PropertyDetailsHighlights(props) {
                       </div>
                       <p>{getValue(props, "propertyInfo.plot_area", 0)} sqft</p>
                     </li>
-                  ))}
-              {getValue(props, "propertyInfo.carpet_area", 0) !== 0 &&
-                getValue(props, "propertyInfo.carpet_area", 0) !== "0" && (
+                  )}
+              {Number(getValue(props, "propertyInfo.carpet_area", 0)) > 0 && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1254,10 +1242,8 @@ export default function PropertyDetailsHighlights(props) {
                     <p>{getValue(props, "propertyInfo.carpet_area", 0)} sqft</p>
                   </li>
                 )}
-              {getValue(props, "propertyInfo.carpet_area_min", 0) !== 0 &&
-                getValue(props, "propertyInfo.carpet_area_min", 0) !== "0" &&
-                getValue(props, "propertyInfo.carpet_area_max", 0) !== 0 &&
-                getValue(props, "propertyInfo.carpet_area_max", 0) !== "0" && (
+              {Number(getValue(props, "propertyInfo.carpet_area_min", 0)) > 0 &&
+                Number(getValue(props, "propertyInfo.carpet_area_max", 0)) > 0 && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1281,10 +1267,8 @@ export default function PropertyDetailsHighlights(props) {
                   </li>
                 )}
 
-              {getValue(props, "propertyInfo.plot_area_min", 0) !== 0 &&
-                getValue(props, "propertyInfo.plot_area_min", 0) !== "0" &&
-                getValue(props, "propertyInfo.plot_area_max", 0) !== 0 &&
-                getValue(props, "propertyInfo.plot_area_max", 0) !== "0" && (
+              {Number(getValue(props, "propertyInfo.plot_area_min", 0)) > 0 &&
+                Number(getValue(props, "propertyInfo.plot_area_max", 0)) > 0 && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1302,8 +1286,7 @@ export default function PropertyDetailsHighlights(props) {
                     </p>
                   </li>
                 )}
-              {getValue(props, "propertyInfo.total_units", 0) !== 0 &&
-                getValue(props, "propertyInfo.total_units", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.total_units")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1332,7 +1315,7 @@ export default function PropertyDetailsHighlights(props) {
                   </p>
                 </li>
               )} */}
-              {getValue(props, "propertyInfo.reserved_parking") &&
+              {Boolean(getValue(props, "propertyInfo.reserved_parking")) &&
                 getValue(props, "propertyInfo.reserved_parking", "").toString().toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1349,8 +1332,7 @@ export default function PropertyDetailsHighlights(props) {
                   </li>
                 )}
 
-              {getValue(props, "propertyInfo.total_floor", 0) !== 0 &&
-                getValue(props, "propertyInfo.total_floor", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.total_floor")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1363,8 +1345,7 @@ export default function PropertyDetailsHighlights(props) {
                     <p>{getValue(props, "propertyInfo.total_floor")}</p>
                   </li>
                 )}
-              {getValue(props, "propertyInfo.property_floor", 0) !== 0 &&
-                getValue(props, "propertyInfo.property_floor", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.property_floor")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1390,7 +1371,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>{getValue(props, "propertyInfo.floor_type")}</p>
                 </li>
               )} */}
-              {getValue(props, "propertyInfo.floor_type") &&
+              {Boolean(getValue(props, "propertyInfo.floor_type")) &&
                 getValue(props, "propertyInfo.floor_type", "").toString().toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1418,7 +1399,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>{getValue(props, "propertyInfo.water_supply")}</p>
                 </li>
               )} */}
-              {getValue(props, "propertyInfo.water_supply") &&
+              {Boolean(getValue(props, "propertyInfo.water_supply")) &&
                 getValue(props, "propertyInfo.water_supply", "").toString().toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1433,7 +1414,7 @@ export default function PropertyDetailsHighlights(props) {
                   </li>
                 )}
 
-              {getValue(props, "propertyInfo.servant_accommodation") && (
+              {Boolean(getValue(props, "propertyInfo.servant_accommodation")) && (
                 <li className="d-flex align-items-center ">
                   <div className="plot-list d-flex align-items-center">
                     <img
@@ -1446,7 +1427,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>Available</p>
                 </li>
               )}
-              {getValue(props, "propertyInfo.pooja_room") && (
+              {Boolean(getValue(props, "propertyInfo.pooja_room")) && (
                 <li className="d-flex align-items-center ">
                   <div className="plot-list d-flex align-items-center">
                     <img
@@ -1459,7 +1440,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>Available</p>
                 </li>
               )}
-              {getValue(props, "propertyInfo.study_room") && (
+              {Boolean(getValue(props, "propertyInfo.study_room")) && (
                 <li className="d-flex align-items-center ">
                   <div className="plot-list d-flex align-items-center">
                     <img
@@ -1472,7 +1453,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>Available</p>
                 </li>
               )}
-              {getValue(props, "propertyInfo.store_room") && (
+              {Boolean(getValue(props, "propertyInfo.store_room")) && (
                 <li className="d-flex align-items-center ">
                   <div className="plot-list d-flex align-items-center">
                     <img
@@ -1504,8 +1485,7 @@ export default function PropertyDetailsHighlights(props) {
             </>
           ) : (
             <>
-              {getValue(props, "propertyInfo.security_amount", 0) !== 0 &&
-                getValue(props, "propertyInfo.security_amount", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.security_amount")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1515,7 +1495,7 @@ export default function PropertyDetailsHighlights(props) {
                       />
                       <h6>Security amount</h6>
                     </div>
-                    <p>{getValue(props, "propertyInfo.security_amount", "")}</p>
+                    <p>INR {getValue(props, "propertyInfo.security_amount", "")}</p>
                   </li>
                 )}
               {(getValue(props, "propertyInfo.brokerage_details") ||
@@ -1539,7 +1519,7 @@ export default function PropertyDetailsHighlights(props) {
                     </p>
                   </li>
                 )}
-              {getValue(props, "propertyInfo.monthly_maintenance") && (
+              {Boolean(getValue(props, "propertyInfo.monthly_maintenance")) && (
                 <li className="d-flex align-items-center ">
                   <div className="plot-list d-flex align-items-center">
                     <img
@@ -1559,10 +1539,8 @@ export default function PropertyDetailsHighlights(props) {
                   </p>
                 </li>
               )}
-              {getValue(props, "propertyInfo.carpet_area_min", 0) !== 0 &&
-                getValue(props, "propertyInfo.carpet_area_min", 0) !== "0" &&
-                getValue(props, "propertyInfo.carpet_area_max", 0) !== 0 &&
-                getValue(props, "propertyInfo.carpet_area_max", 0) !== "0" && (
+              {Number(getValue(props, "propertyInfo.carpet_area_min", 0)) > 0 &&
+                Number(getValue(props, "propertyInfo.carpet_area_max", 0)) > 0 && (
                   <li className="d-flex align-items-center">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1581,10 +1559,8 @@ export default function PropertyDetailsHighlights(props) {
                   </li>
                 )}
 
-              {getValue(props, "propertyInfo.plot_area_min", 0) !== 0 &&
-                getValue(props, "propertyInfo.plot_area_min", 0) !== "0" &&
-                getValue(props, "propertyInfo.plot_area_max", 0) !== 0 &&
-                getValue(props, "propertyInfo.plot_area_max", 0) !== "0" && (
+              {Number(getValue(props, "propertyInfo.plot_area_min", 0)) > 0 &&
+                Number(getValue(props, "propertyInfo.plot_area_max", 0)) > 0 && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1602,11 +1578,8 @@ export default function PropertyDetailsHighlights(props) {
                     </p>
                   </li>
                 )}
-              {getValue(props, "propertyInfo.build_up_area_min", 0) !== 0 &&
-                getValue(props, "propertyInfo.build_up_area_min", 0) !== "0" &&
-                getValue(props, "propertyInfo.build_up_area_max", 0) !== 0 &&
-                getValue(props, "propertyInfo.build_up_area_max", 0) !==
-                "0" && (
+              {Number(getValue(props, "propertyInfo.build_up_area_min", 0)) > 0 &&
+                Number(getValue(props, "propertyInfo.build_up_area_max", 0)) > 0 && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1638,11 +1611,7 @@ export default function PropertyDetailsHighlights(props) {
                   </li>
                 )}
 
-              {getValue(props, "propertyInfo.build_up_area_min", 0) !== 0 &&
-                getValue(props, "propertyInfo.build_up_area_min", 0) !== "0" &&
-                getValue(props, "propertyInfo.build_up_area_max", 0) !== 0 &&
-                getValue(props, "propertyInfo.build_up_area_max", 0) !==
-                "0" && (
+              {Number(getValue(props, "propertyInfo.build_up_area", 0)) > 0 && (
                   <li className="d-flex align-items-center">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1667,10 +1636,7 @@ export default function PropertyDetailsHighlights(props) {
                   </li>
                 )}
 
-              {getValue(props, "propertyInfo.plot_area_min", 0) !== 0 &&
-                getValue(props, "propertyInfo.plot_area_min", 0) !== "0" &&
-                getValue(props, "propertyInfo.plot_area_max", 0) !== 0 &&
-                getValue(props, "propertyInfo.plot_area_max", 0) !== "0" && (
+              {Number(getValue(props, "propertyInfo.plot_area", 0)) > 0 && (
                   <li className="d-flex align-items-center">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1684,10 +1650,7 @@ export default function PropertyDetailsHighlights(props) {
                   </li>
                 )}
 
-              {getValue(props, "propertyInfo.carpet_area_min", 0) !== 0 &&
-                getValue(props, "propertyInfo.carpet_area_min", 0) !== "0" &&
-                getValue(props, "propertyInfo.carpet_area_max", 0) !== 0 &&
-                getValue(props, "propertyInfo.carpet_area_max", 0) !== "0" && (
+              {Number(getValue(props, "propertyInfo.carpet_area", 0)) > 0 && (
                   <li className="d-flex align-items-center">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1714,7 +1677,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>{textFormat(getValue(props, "propertyInfo.facing", 0))}</p>
                 </li>
               )} */}
-              {getValue(props, "propertyInfo.facing", 0) &&
+              {Boolean(getValue(props, "propertyInfo.facing", 0)) &&
                 getValue(props, "propertyInfo.facing", "").toString().toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1746,7 +1709,7 @@ export default function PropertyDetailsHighlights(props) {
                 </li>
               )} */}
 
-              {getValue(props, "propertyInfo.furnishing", 0) &&
+              {Boolean(getValue(props, "propertyInfo.furnishing", 0)) &&
                 getValue(props, "propertyInfo.furnishing", "").toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1764,7 +1727,7 @@ export default function PropertyDetailsHighlights(props) {
                 )}
 
 
-              {getValue(props, "propertyInfo.bachelor_allowed") && (
+              {Boolean(getValue(props, "propertyInfo.bachelor_allowed")) && (
                 <li className="d-flex align-items-center ">
                   <div className="plot-list d-flex align-items-center">
                     <img
@@ -1794,7 +1757,7 @@ export default function PropertyDetailsHighlights(props) {
                   </p>
                 </li>
               )} */}
-              {getValue(props, "propertyInfo.reserved_parking") &&
+              {Boolean(getValue(props, "propertyInfo.reserved_parking")) &&
                 getValue(props, "propertyInfo.reserved_parking", "").toString().toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1811,8 +1774,7 @@ export default function PropertyDetailsHighlights(props) {
                   </li>
                 )}
 
-              {getValue(props, "propertyInfo.total_floor", 0) !== 0 &&
-                getValue(props, "propertyInfo.total_floor", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.total_floor")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1825,8 +1787,7 @@ export default function PropertyDetailsHighlights(props) {
                     <p>{getValue(props, "propertyInfo.total_floor")}</p>
                   </li>
                 )}
-              {getValue(props, "propertyInfo.property_floor", 0) !== 0 &&
-                getValue(props, "propertyInfo.property_floor", 0) !== "0" && (
+              {Boolean(getValue(props, "propertyInfo.property_floor")) && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
                       <img
@@ -1852,7 +1813,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>{getValue(props, "propertyInfo.floor_type")}</p>
                 </li>
               )} */}
-              {getValue(props, "propertyInfo.floor_type") &&
+              {Boolean(getValue(props, "propertyInfo.floor_type")) &&
                 getValue(props, "propertyInfo.floor_type", "").toString().toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1880,7 +1841,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>{getValue(props, "propertyInfo.water_supply")}</p>
                 </li>
               )} */}
-              {getValue(props, "propertyInfo.water_supply") &&
+              {Boolean(getValue(props, "propertyInfo.water_supply")) &&
                 getValue(props, "propertyInfo.water_supply", "").toString().toLowerCase() !== "null" && (
                   <li className="d-flex align-items-center ">
                     <div className="plot-list d-flex align-items-center">
@@ -1895,7 +1856,7 @@ export default function PropertyDetailsHighlights(props) {
                   </li>
                 )}
 
-              {getValue(props, "propertyInfo.servant_accommodation") && (
+              {Boolean(getValue(props, "propertyInfo.servant_accommodation")) && (
                 <li className="d-flex align-items-center ">
                   <div className="plot-list d-flex align-items-center">
                     <img
@@ -1908,7 +1869,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>Available</p>
                 </li>
               )}
-              {getValue(props, "propertyInfo.pooja_room") && (
+              {Boolean(getValue(props, "propertyInfo.pooja_room")) && (
                 <li className="d-flex align-items-center ">
                   <div className="plot-list d-flex align-items-center">
                     <img
@@ -1921,7 +1882,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>Available</p>
                 </li>
               )}
-              {getValue(props, "propertyInfo.study_room") && (
+              {Boolean(getValue(props, "propertyInfo.study_room")) && (
                 <li className="d-flex align-items-center ">
                   <div className="plot-list d-flex align-items-center">
                     <img
@@ -1934,7 +1895,7 @@ export default function PropertyDetailsHighlights(props) {
                   <p>Available</p>
                 </li>
               )}
-              {getValue(props, "propertyInfo.store_room") && (
+              {Boolean(getValue(props, "propertyInfo.store_room")) && (
                 <li className="d-flex align-items-center ">
                   <div className="plot-list d-flex align-items-center">
                     <img

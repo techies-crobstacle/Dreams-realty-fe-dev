@@ -439,7 +439,8 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import { postCreatePropertyEnquiry } from "@services/APIs/common.service";
 import Image from "next/image";
-import { Share2, Compass, ScanEye } from "lucide-react";
+import { Share2, Compass, ScanEye, Download } from "lucide-react";
+import { Modal, ModalHeader, ModalBody } from "reactstrap";
 
 export default function PropertyDetailsHeader(props) {
   const [isLoading1, setIsLoading1] = useState(false);
@@ -482,7 +483,7 @@ export default function PropertyDetailsHeader(props) {
       [name]: value,
     });
   };
-  const handleSubmit1 = () => {
+  const handleSubmit1 = async () => {
     if (request1.name && request1.phone) {
       try {
         setIsLoading1(true);
@@ -492,7 +493,7 @@ export default function PropertyDetailsHeader(props) {
           type: "brochure_download",
           category: props.type || "sale",
         };
-        let resp = postCreatePropertyEnquiry({ data: request });
+        let resp = await postCreatePropertyEnquiry({ data: request });
         if (resp) {
           setIsLoading1(false);
           toast.success("Submitted successfully");
@@ -519,7 +520,7 @@ export default function PropertyDetailsHeader(props) {
       toast.error("Name and Mobile Number Required");
     }
   };
-  const handleSubmit2 = () => {
+  const handleSubmit2 = async () => {
     if (request2.name && request2.phone) {
       try {
         setIsLoading2(true);
@@ -529,7 +530,7 @@ export default function PropertyDetailsHeader(props) {
           type: "virtual_tour",
           category: props.type || "sale",
         };
-        let resp = fetchPropertyCreateEnquire({ data: request });
+        let resp = await postCreatePropertyEnquiry({ data: request });
         if (resp) {
           toast.success("Submitted successfully");
           setIsLoading2(false);
@@ -549,6 +550,68 @@ export default function PropertyDetailsHeader(props) {
       toast.error("Name and Mobile Number Required");
     }
   };
+  const actions = (
+    <>
+      {props.toogleSharePopup && <button type="button" className="theme-button theme-secondary-btn" onClick={() => props.toogleSharePopup(true)}>
+        <Share2 size={16} /> Share
+      </button>}
+      {getValue(props, "propertyInfo.latitude") && getValue(props, "propertyInfo.longitude") && (
+        <a className="theme-button theme-secondary-btn" target="_blank" rel="noopener noreferrer"
+          href={`https://maps.google.com/?q=${props.propertyInfo.latitude},${props.propertyInfo.longitude}&z=8`}>
+          <Compass size={16} /> Directions
+        </a>
+      )}
+      <button type="button" className="theme-button theme-secondary-btn" onClick={() => {
+        setPopuptitle("Request Virtual Tour");
+        toogleDownloadPopup1(true);
+      }}>
+        <ScanEye size={16} /> Virtual Tour
+      </button>
+      {getValue(props, "propertyInfo.brochure.url") && (
+        <button type="button" className="theme-button theme-secondary-btn" onClick={() => {
+          setPopuptitle("Download Brochure");
+          toogleDownloadPopup(true);
+        }}>
+          <Download size={16} /> Download Brochure
+        </button>
+      )}
+      <a href="tel:+919663982707" className="theme-button theme-primary-btn phone-button">
+        +91 966 398 2707
+      </a>
+    </>
+  );
+
+  if (props.compact) {
+    const isBrochure = showDownloadPopup;
+    const request = isBrochure ? request1 : request2;
+    const change = isBrochure ? handleChange1 : handleChange2;
+    const submit = isBrochure ? handleSubmit1 : handleSubmit2;
+    const busy = isBrochure ? isLoading1 : isLoading2;
+    const close = () => {
+      toogleDownloadPopup(false);
+      toogleDownloadPopup1(false);
+    };
+    return (
+      <>
+        <div className="compact-property-actions">{actions}</div>
+        <Modal isOpen={showDownloadPopup || showDownloadPopup1} toggle={close}>
+          <ModalHeader toggle={close}>{popupTitle}</ModalHeader>
+          <ModalBody>
+            <p>Our support team will contact you for your interest</p>
+            <form onSubmit={event => { event.preventDefault(); submit(); }}>
+              <label htmlFor="map-enquiry-name" className="popup-wrapper__label">Name *</label>
+              <input required id="map-enquiry-name" name="name" value={request.name} onChange={change} className="form-control mb-3" />
+              <label htmlFor="map-enquiry-phone" className="popup-wrapper__label">Mobile Number *</label>
+              <input required id="map-enquiry-phone" name="phone" type="tel" value={request.phone} onChange={change} className="form-control mb-3" />
+              <button type="submit" className="theme-button theme-primary-btn w-100" disabled={busy}>
+                {busy ? "Please wait..." : "Submit"}
+              </button>
+            </form>
+          </ModalBody>
+        </Modal>
+      </>
+    );
+  }
   return (
     <div className="property-details-wrapper__header">
       <div className="  selected-property-header">

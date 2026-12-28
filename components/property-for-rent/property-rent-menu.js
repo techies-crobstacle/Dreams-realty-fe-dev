@@ -7,7 +7,37 @@ import Filter from "@components/dropdowns/filter.js";
 import StatusFilter from "@components/dropdowns/status-filter";
 import { textFormat } from "@common/formatText";
 
+function MapFilters(props) {
+  const { facing, furnishing, bhk_lte, bhk_gte } = props.applied;
+  const filters = [
+    [props.selectedLocation?.title, "selectedLocation"],
+    [props.selectedPropertyType?.title, "selectedPropertyType"],
+    [props.selectedMinBudget && `INR ${props.selectedMinBudget} – ${props.selectedMaxBudget}`, "selectedMinBudget"],
+    [props.selectedMinArea && `${props.selectedMinArea} – ${props.selectedMaxArea} sq ft`, "selectedMinArea"],
+    [textFormat(props.selectedPropertyConstructionStatus), "property_construction_status"],
+    [props.searchTitle],
+    [textFormat(facing)],
+    [textFormat(furnishing)],
+    [bhk_gte && `Up to ${bhk_gte} BHK`],
+    [bhk_lte && `${bhk_lte}+ BHK`],
+  ].filter(([label]) => label);
+  return filters.length ? (
+    <div className="map-filters custom-container" aria-label="Active filters">
+      {filters.map(([label, key], index) => key ? (
+        <button key={key} aria-label={`Remove ${label}`} onClick={() => props.handleRemoveFilters(key)}>
+          {label} ×
+        </button>
+      ) : <span key={index}>{label}</span>)}
+      <button onClick={props.clearAll}>Clear all</button>
+    </div>
+  ) : null;
+}
+
 export default function PropertyMenu(props) {
+  const query = props.citySearchInput?.trim().toLowerCase();
+  const locations = props.mapMode && query && props.citySearchInput !== props.selectedLocation?.title
+    ? props.cityLocationList.filter(item => item.title?.toLowerCase().includes(query))
+    : props.cityLocationList;
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   return (
@@ -63,6 +93,7 @@ export default function PropertyMenu(props) {
           </div>
           <button
             className="mobile-filter-toggle-btn"
+            aria-expanded={showMobileFilters}
             onClick={() => setShowMobileFilters((prev) => !prev)}
           >
             <span className="mobile-filter-icon-lines">
@@ -80,7 +111,7 @@ export default function PropertyMenu(props) {
               <BangaloreLocation
                 // location filter
                 citiesList={props.citiesList}
-                cityLocationList={props.cityLocationList}
+                cityLocationList={locations}
                 getCityLocationAfterSearch={props.getCityLocationAfterSearch}
                 citySearchInput={props.citySearchInput}
                 locationLoading={props.locationLoading}
@@ -152,7 +183,7 @@ export default function PropertyMenu(props) {
           </ul>
         </div>
       </div>
-      {(props.selectedLocation.title ||
+      {props.mapMode ? <MapFilters {...props} /> : (props.selectedLocation.title ||
         props.selectedPropertyType.title ||
         props.selectedMinBudget ||
         props.selectedMinArea ||

@@ -10,23 +10,17 @@ export default function MapView(props) {
   });
   const containerStyle = {
     width: "100%",
-    height: "475px",
+    height: props.onSelect ? "100%" : "475px",
   };
 
   return (
-    <section className="map-view-wrapper position-relative mb-5 mb-sm-0">
-      {/* <button
-        className="theme-button position-absolute"
-        onClick={props.changetoListView}
-      >
-        <img
-          src="/images/property-for-sale/right.svg"
-          className="img-fluid mr-2"
-          alt="chevron-right-icon"
-        />
-        List View
-      </button> */}
+    <section className={props.onSelect ? "property-map" : "map-view-wrapper position-relative mb-5 mb-sm-0"}>
       <GoogleMap
+        selectedId={props.selectedId}
+        fitResults={props.fitResults}
+        initialCenter={props.initialCenter}
+        focusRequest={props.focusRequest}
+        onSelect={props.onSelect}
         isLoaded={isLoaded}
         loadError={loadError}
         places={getValue(props, "mapData", [])}
