@@ -80,7 +80,7 @@ function Details({ item, type, close, toggleCta, loading, unavailable }) {
   );
 }
 
-function CompactCard({ item, type, selected, onSelect, toggleCta }) {
+function CompactCard({ item, type, selected, onSelect, onDetails, toggleCta }) {
   const secondary = [item.developer?.title && `By ${item.developer.title}`, location(item)].filter(Boolean).join(" · ");
   const specs = [configuration(item), area(item, type)].filter(Boolean).join(" · ");
   return (
@@ -97,6 +97,7 @@ function CompactCard({ item, type, selected, onSelect, toggleCta }) {
         </span>
       </button>
       <div className={styles.cardActions}>
+        {onDetails && <button type="button" onClick={onDetails}>Details</button>}
         {propertyUrl(item, type) && <Link href={propertyUrl(item, type)}>View property</Link>}
         <button type="button" onClick={() => toggleCta(type, item.id, item.title, item.property_type?.title || "")}>Get in touch</button>
       </div>
@@ -109,8 +110,10 @@ export default function PropertyWorkspace({ type, items, mapData, mapFilterKey, 
   const [focusRequest, setFocusRequest] = useState(null);
   const [compact, setCompact] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const list = useRef(null);
   const workspace = useRef(null);
+  const preview = useRef(null);
   const pageKey = useRef(null);
 
   useEffect(() => {
@@ -124,10 +127,15 @@ export default function PropertyWorkspace({ type, items, mapData, mapFilterKey, 
   useEffect(() => {
     if (!visible || !workspace.current) return;
     const node = workspace.current;
+    const header = document.querySelector(".header-wrapper");
     const toolbar = node.closest(".property-map-page")?.querySelector(".property-listing-toolbar");
     const resize = () => {
       const top = node.getBoundingClientRect().top + window.scrollY;
-      node.style.setProperty("--workspace-height", `${Math.max(480, window.innerHeight - top)}px`);
+      const headerHeight = header?.offsetHeight || 0;
+      // On a phone in landscape, 480px would be taller than the screen.
+      const minimum = compact ? Math.min(480, window.innerHeight - headerHeight) : 480;
+      node.style.setProperty("--header-height", `${headerHeight}px`);
+      node.style.setProperty("--workspace-height", `${Math.max(minimum, window.innerHeight - top)}px`);
     };
     resize();
     const observer = new ResizeObserver(resize);
@@ -137,7 +145,7 @@ export default function PropertyWorkspace({ type, items, mapData, mapFilterKey, 
       observer.disconnect();
       window.removeEventListener("resize", resize);
     };
-  }, [visible]);
+  }, [visible, compact]);
 
   const [mapResult, setMapResult] = useState(null);
   const [remoteDetail, setRemoteDetail] = useState(null);
@@ -194,7 +202,7 @@ export default function PropertyWorkspace({ type, items, mapData, mapFilterKey, 
   }, [selected, current, loading, result, allResultsOnPage]);
 
   useEffect(() => {
-    if (selected == null || !list.current) return;
+    if (selected == null || !list.current?.clientHeight) return;
     const card = Array.from(list.current.children).find(node => node.dataset.propertyId === String(selected));
     if (!card) return;
     const top = card.offsetTop;
@@ -203,11 +211,21 @@ export default function PropertyWorkspace({ type, items, mapData, mapFilterKey, 
     else if (bottom > list.current.scrollTop + list.current.clientHeight) list.current.scrollTop = bottom - list.current.clientHeight;
   }, [selected, current?.id, showResults]);
 
+  // After a card is tapped on a small screen, bring the whole map into view.
+  useEffect(() => {
+    if (!focusRequest || !compact || !workspace.current) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (preview.current?.offsetParent) preview.current.focus({ preventScroll: true });
+    workspace.current.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+  }, [focusRequest]);
+
   function selectProperty(id, focus = true) {
     const item = pageItems.find(property => property.id === id);
     if (item) setRemoteDetail({ key: mapFilterKey, id, item });
     setSelection({ key: mapFilterKey, id });
     setFocusRequest(focus ? { id } : null);
+    setDetailsOpen(!focus);
+    if (focus) setShowResults(false);
   }
 
   if (!visible) return <>{children}{pagination}</>;
@@ -215,7 +233,11 @@ export default function PropertyWorkspace({ type, items, mapData, mapFilterKey, 
     setSelection({ key: mapFilterKey, id: null });
     setFocusRequest(null);
   };
-  const details = current && <Details key={`${type}:${current.id}`} item={current} type={type} close={close} toggleCta={toggleCta} loading={detailLoading} unavailable={remote?.failed} />;
+  const closeDetails = () => setDetailsOpen(false);
+  const openDetails = () => setDetailsOpen(true);
+  const activeFocus = selected != null && selected === focusRequest?.id ? focusRequest : null;
+  const locationMissing = activeFocus && current && !propertyPlaces([current], type).length;
+  const details = current && <Details key={`${type}:${current.id}`} item={current} type={type} close={compact ? closeDetails : close} toggleCta={toggleCta} loading={detailLoading} unavailable={remote?.failed} />;
 
   return <>
     <div className={styles.switcher}>
@@ -224,12 +246,18 @@ export default function PropertyWorkspace({ type, items, mapData, mapFilterKey, 
     </div>
     <div className={styles.workspace} ref={workspace} data-open={!!current} data-results={showResults}>
       <div className={styles.map}>
-        {(!allResultsOnPage && (!result || result.failed) || error) && <div className={styles.mapStatus} role="status">
-          {error ? "Property results could not load." : result?.failed ? "Showing pins for this results page. All map results could not load." : loading ? "Updating map…" : "Loading all map results…"}
-        </div>}
-        <MapView fitResults={!!records} initialCenter={pagePlaces[0]} mapData={places} selectedId={current?.id}
-          focusRequest={current?.id === focusRequest?.id ? focusRequest : null}
-          onSelect={id => selectProperty(id, false)} />
+        <div className={styles.mapCanvas}>
+          {(locationMissing || !allResultsOnPage && (!result || result.failed) || error) && <div className={styles.mapStatus} role="status">
+            {locationMissing ? "Map location is not available for this property." : error ? "Property results could not load." : result?.failed ? "Showing pins for this results page. All map results could not load." : loading ? "Updating map…" : "Loading all map results…"}
+          </div>}
+          <MapView fitResults={!!records} initialCenter={pagePlaces[0]} mapData={places} selectedId={current?.id}
+            focusRequest={activeFocus} compact={compact}
+            onSelect={id => selectProperty(id, false)} />
+        </div>
+        {compact && current && <section className={styles.preview} ref={preview} tabIndex={-1} aria-label="Selected property">
+          <CompactCard item={current} type={type} onSelect={openDetails} onDetails={openDetails} toggleCta={toggleCta} />
+          <button type="button" className={styles.close} aria-label="Clear selected property" onClick={close}><X size={20} /></button>
+        </section>}
       </div>
       <section className={styles.results} aria-label="Property results">
         <header>
@@ -238,14 +266,15 @@ export default function PropertyWorkspace({ type, items, mapData, mapFilterKey, 
         </header>
         <div className={styles.list} ref={list} aria-busy={loading}>
           {displayedItems.map(item => <CompactCard key={item.id} item={item} type={type}
-            selected={current?.id === item.id} onSelect={() => selectProperty(item.id)} toggleCta={toggleCta} />)}
+            selected={current?.id === item.id} onSelect={() => selectProperty(item.id)}
+            onDetails={compact && current?.id === item.id ? openDetails : undefined} toggleCta={toggleCta} />)}
           {error && <p role="alert">Properties could not be loaded. Please try again.</p>}
           {!error && !loading && !pageItems.length && <p>No properties found</p>}
           {loading && !pageItems.length && <p role="status">Loading properties…</p>}
           {!loading && pagination}
         </div>
       </section>
-      {compact ? <Modal isOpen={!!current} toggle={close} fade={false} className={styles.drawer} labelledBy="map-property-heading">
+      {compact ? <Modal isOpen={detailsOpen && !!current} toggle={closeDetails} fade={false} className={styles.drawer} labelledBy="map-property-heading">
         {details}
       </Modal> : details}
     </div>

@@ -47,10 +47,17 @@ $secondary: theme.$theme-terciary-color;
   }
 }
 .map {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
   background: theme.$theme-background-color;
+}
+.mapCanvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   :global(.property-map) {
     height: 100%;
     display: grid;
@@ -307,7 +314,7 @@ $secondary: theme.$theme-terciary-color;
     p { font-size: 12px; margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
   }
 }
-.switcher { display: none; }
+.switcher, .preview { display: none; }
 .drawer:global(.modal-dialog) {
   width: 100%;
   max-width: 590px;
@@ -322,10 +329,25 @@ $secondary: theme.$theme-terciary-color;
 }
 @media (max-width: 1199px) {
   .workspace, .workspace[data-open=true] { grid-template-columns: minmax(0, 58%) minmax(0, 42%); }
+  .workspace { scroll-margin-top: var(--header-height, 57px); }
+  // Leave room to scroll the last items clear of the floating WhatsApp button.
+  .list { padding-bottom: 88px; overscroll-behavior-y: auto; }
+  .selectCard { touch-action: manipulation; }
+  .cardActions {
+    flex-wrap: wrap;
+    gap: 0 16px;
+    a, button { min-height: 40px; display: inline-flex; align-items: center; font-size: 12px; }
+  }
+  .drawer .photo { height: min(180px, 38dvh); }
+  .drawer .close, .drawer .photo button { min-width: 40px; min-height: 40px; }
+  .drawer .detail :global(.compact-property-actions) :global(.theme-button) { min-height: 40px; }
+  .drawer .detail footer button, .drawer .detail footer a { min-height: 40px; display: inline-flex; align-items: center; }
 }
 @media (max-width: 767px) {
+  $switcher-height: 56px;
   .switcher {
     display: flex;
+    height: $switcher-height;
     padding: 6px 12px;
     gap: 6px;
     background: white;
@@ -339,14 +361,37 @@ $secondary: theme.$theme-terciary-color;
     }
     button[aria-pressed=true] { background: $blue; color: white; }
   }
-  .workspace, .workspace[data-open=true] { grid-template-columns: minmax(0, 1fr); height: 68dvh; }
+  // The switcher and the map or results fill the screen below the sticky site header.
+  .workspace, .workspace[data-open=true] {
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100svh - var(--header-height, 57px) - #{$switcher-height});
+    scroll-margin-top: calc(var(--header-height, 57px) + #{$switcher-height});
+  }
   .workspace[data-results=true] .map, .workspace[data-results=false] .results { display: none; }
-  .cardActions a, .cardActions button { font-size: 12px; padding: 6px 0; }
+  .results { border-left: 0; }
+  // The selected property sits below the map, not over it, so its pin stays visible.
+  .preview {
+    display: block;
+    position: relative;
+    flex-shrink: 0;
+    background: white;
+    border-top: 2px solid $blue;
+    outline: none;
+    .card { border: 0; margin: 0; padding-right: 72px; }
+    .cardActions { justify-content: flex-start; }
+    .close {
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+    }
+    button:focus-visible, a:focus-visible { outline: 2px solid $blue !important; outline-offset: -2px; }
+  }
 }
-@media (max-width: 767px) {
-  .drawer .photo { height: min(180px, 38dvh); }
-  .drawer .close, .drawer .photo button { min-width: 40px; min-height: 40px; }
-  .drawer .detail :global(.compact-property-actions) :global(.theme-button) { min-height: 40px; }
-  .drawer .detail footer button, .drawer .detail footer a { min-height: 40px; display: inline-flex; align-items: center; }
-  .cardActions a, .cardActions button { min-height: 32px; display: inline-flex; align-items: center; }
+@media (max-width: 767px) and (max-height: 500px) {
+  .map { flex-direction: row; }
+  .preview { width: 46%; overflow-y: auto; border-top: 0; border-left: 2px solid $blue; }
 }

@@ -14,7 +14,8 @@ export function price(item, type, full = false) {
 }
 
 export function hasCoordinates({ lat, lng }) {
-  return Number.isFinite(lat) && Number.isFinite(lng)
+  // Equal values mean one coordinate was entered in both fields; no location in India has them.
+  return Number.isFinite(lat) && Number.isFinite(lng) && lat !== lng
     && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 }
 

@@ -20,6 +20,7 @@ export default function MapView(props) {
         fitResults={props.fitResults}
         initialCenter={props.initialCenter}
         focusRequest={props.focusRequest}
+        compact={props.compact}
         onSelect={props.onSelect}
         isLoaded={isLoaded}
         loadError={loadError}

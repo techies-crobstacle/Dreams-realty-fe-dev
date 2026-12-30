@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   GoogleMap as ReactGoogleMap,
-  InfoWindow,
-  Marker,
+  InfoWindowF as InfoWindow,
+  MarkerF as Marker,
 } from "@react-google-maps/api";
 import { getValue } from "/utils/lodash";
 
@@ -17,21 +17,24 @@ const onLoad = (marker) => {};
 function pinIcon(active) {
   return {
     path: "M 0 0 C -3 -6 -11 -13 -11 -22 A 11 11 0 0 1 11 -22 C 11 -13 3 -6 0 0 Z M 0 -26 A 4 4 0 1 0 0 -18 A 4 4 0 1 0 0 -26 Z",
-    fillColor: active ? "#3c67a4" : "#6290c9",
+    fillColor: active ? "#d92d20" : "#6290c9",
     fillOpacity: 1,
     strokeColor: "#fff",
     strokeWeight: 1.5,
-    scale: active ? 1.18 : 1,
+    scale: active ? 1.4 : 1,
     anchor: new google.maps.Point(0, 0),
   };
 }
 
 const ZOOM = 10.5;
+const FOCUS_ZOOM = 15;
 
 function GoogleMap(props) {
   const { places = [], mapContainerStyle, isLoaded, loadError } = props;
   const [info, setInfo] = useState(null);
   const [map, setMap] = useState(null);
+  // The view being applied. It is replayed if the map is hidden or resized before it settles.
+  const pendingView = useRef(null);
   const groups = useMemo(() => {
     if (!props.onSelect) return places.map(place => [place]);
     const byPosition = new Map();
@@ -43,8 +46,16 @@ function GoogleMap(props) {
     return [...byPosition.values()];
   }, [places, !!props.onSelect]);
 
-  useEffect(() => {
-    if (!map || !props.fitResults || !places.length) return;
+  const focusedPlace = places.find(place => place.id === props.focusRequest?.id);
+  const focusLat = focusedPlace?.lat;
+  const focusLng = focusedPlace?.lng;
+
+  function showView(view) {
+    pendingView.current = view;
+    view();
+  }
+
+  function fitPlaces() {
     if (groups.length === 1) {
       map.setCenter(places[0]);
       map.setZoom(ZOOM);
@@ -60,6 +71,11 @@ function GoogleMap(props) {
     } else {
       map.fitBounds(bounds, 54);
     }
+  }
+
+  useEffect(() => {
+    if (!map || !props.fitResults || !places.length || focusedPlace) return;
+    showView(fitPlaces);
   }, [map, props.fitResults, places, groups]);
   const selected = props.onSelect && places.find(place => place.id === props.selectedId);
   const firstPlace = places[0];
@@ -71,17 +87,30 @@ function GoogleMap(props) {
       if (!node.clientWidth || !node.clientHeight) return;
       const currentCenter = map.getCenter();
       google.maps.event.trigger(map, "resize");
-      if (currentCenter) map.setCenter(currentCenter);
+      if (pendingView.current) pendingView.current();
+      else if (currentCenter) map.setCenter(currentCenter);
     });
     observer.observe(map.getDiv());
-    return () => observer.disconnect();
+    const settled = map.addListener("idle", () => {
+      if (map.getDiv().clientWidth) pendingView.current = null;
+    });
+    return () => {
+      observer.disconnect();
+      settled.remove();
+    };
   }, [map, !!props.onSelect]);
-  const focusedPlace = places.find(place => place.id === props.focusRequest?.id);
-  const focusLat = focusedPlace?.lat;
-  const focusLng = focusedPlace?.lng;
   useEffect(() => {
-    if (!map || focusLat === undefined || focusLng === undefined) return;
-    map.panTo({ lat: focusLat, lng: focusLng });
+    if (!map || !props.focusRequest) return;
+    setInfo(null);
+    if (focusLat === undefined || focusLng === undefined) {
+      // Without a location, show all results instead of staying on the previous selection.
+      if (places.length) showView(fitPlaces);
+      return;
+    }
+    showView(() => {
+      map.setZoom(Math.max(map.getZoom() || 0, FOCUS_ZOOM));
+      map.panTo({ lat: focusLat, lng: focusLng });
+    });
   }, [map, props.focusRequest, props.fitResults, focusLat, focusLng]);
 
   useEffect(() => {
@@ -108,6 +137,17 @@ function GoogleMap(props) {
     }
   };
 
+  // Keep the controls clear of the floating WhatsApp button on small screens.
+  const options = useMemo(() => {
+    if (!isLoaded || !props.compact) return undefined;
+    const position = google.maps.ControlPosition.RIGHT_CENTER;
+    return {
+      cameraControlOptions: { position },
+      zoomControlOptions: { position },
+      streetViewControlOptions: { position },
+    };
+  }, [isLoaded, props.compact]);
+
   const renderMap = () => {
     if (!center) {
       return <h1>No places available</h1>;
@@ -120,6 +160,7 @@ function GoogleMap(props) {
         onUnmount={() => setMap(null)}
         center={center}
         zoom={ZOOM}
+        options={options}
       >
         {info && (
           <InfoWindow
@@ -133,6 +174,7 @@ function GoogleMap(props) {
                 {info.group.map(place => (
                   <li key={place.id}>
                     <button type="button" onClick={() => { props.onSelect(place.id); setInfo(null); }}
+                      style={props.compact ? { minHeight: 44, textAlign: "left" } : undefined}
                       aria-pressed={place.id === props.selectedId}>
                       {place.name} {place.price && `· ${place.price}`}
                     </button>

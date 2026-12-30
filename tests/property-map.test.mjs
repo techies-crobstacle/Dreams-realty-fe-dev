@@ -29,6 +29,7 @@ test("omits missing configuration and invalid routes or map coordinates", () => 
   assert.equal(hasCoordinates({ lat: 13, lng: 77 }), true);
   assert.equal(hasCoordinates({ lat: NaN, lng: 77 }), false);
   assert.equal(hasCoordinates({ lat: 91, lng: 77 }), false);
+  assert.equal(hasCoordinates({ lat: 13.312, lng: 13.312 }), false);
 });
 
 test("empty and missing location results remain safe and valid records retain IDs", () => {
